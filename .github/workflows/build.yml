@@ -34,10 +34,12 @@ jobs:
           cp -r litewin/overlay/app/. app/app/
           for p in litewin/patches/*.patch; do git -C app apply "$GITHUB_WORKSPACE/$p"; done
 
-      - uses: android-actions/setup-android@v3
-
+      # ubuntu-latest already ships the Android SDK; the setup-android action currently fails on a missing "tools" package.
       - name: Install NDK and CMake (versions from app/app/build.gradle)
-        run: sdkmanager "ndk;24.0.8215888" "cmake;3.22.1"
+        run: |
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "ndk;24.0.8215888" "cmake;3.22.1"
 
       - uses: gradle/actions/setup-gradle@v4
 
