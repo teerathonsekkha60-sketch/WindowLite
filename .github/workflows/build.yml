@@ -1,0 +1,53 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false   # only `app` is needed to build the APK; skip vortek/gladio sources
+
+      - name: Fetch app submodule (pinned commit)
+        run: git submodule update --init --depth 1 app
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Plain-JVM check of the GPU profile logic
+        run: |
+          mkdir -p /tmp/lw
+          javac -d /tmp/lw \
+            litewin/overlay/app/src/main/java/com/winlator/litewin/GpuClassifier.java \
+            litewin/overlay/app/src/main/java/com/winlator/litewin/ProfileResolver.java \
+            litewin/test/ProfileResolverCheck.java
+          java -cp /tmp/lw ProfileResolverCheck
+
+      - name: Apply LiteWin overlay and patches onto app
+        run: |
+          cp -r litewin/overlay/app/. app/app/
+          for p in litewin/patches/*.patch; do git -C app apply "$GITHUB_WORKSPACE/$p"; done
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install NDK and CMake (versions from app/app/build.gradle)
+        run: sdkmanager "ndk;24.0.8215888" "cmake;3.22.1"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        working-directory: app
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: litewin-debug-apk
+          path: app/app/build/outputs/apk/debug/*.apk

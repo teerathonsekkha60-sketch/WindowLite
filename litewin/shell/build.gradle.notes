@@ -1,0 +1,27 @@
+// Add Compose + Kotlin to the existing Winlator (Java) app module.
+// Winlator uses Groovy build.gradle files. Easiest: put the shell/ sources straight into app/src/main/java
+// and add the following to app/build.gradle instead of making a separate module.
+
+// --- root build.gradle (plugins block / buildscript) ---
+// id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
+
+// --- app/build.gradle ---
+// plugins { id 'org.jetbrains.kotlin.android' }
+//
+// android {
+//     buildFeatures { compose true }
+//     composeOptions { kotlinCompilerExtensionVersion '1.5.14' }   // pairs with Kotlin 1.9.24
+//     kotlinOptions { jvmTarget = '17' }
+// }
+//
+// dependencies {
+//     implementation platform('androidx.compose:compose-bom:2024.06.00')
+//     implementation 'androidx.compose.ui:ui'
+//     implementation 'androidx.compose.foundation:foundation'
+//     implementation 'androidx.compose.material3:material3'
+//     implementation 'androidx.activity:activity-compose:1.9.0'
+//     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+// }
+//
+// Version pairs above are what I know to be consistent; if your Gradle/AGP is old (Winlator 10.x),
+// bump AGP/Gradle first or the build will fail before it even reaches Compose.

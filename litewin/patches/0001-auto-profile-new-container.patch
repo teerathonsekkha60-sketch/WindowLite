@@ -1,0 +1,33 @@
+diff --git a/app/src/main/java/com/winlator/ContainerDetailFragment.java b/app/src/main/java/com/winlator/ContainerDetailFragment.java
+index 8b8cd46..ba6a894 100644
+--- a/app/src/main/java/com/winlator/ContainerDetailFragment.java
++++ b/app/src/main/java/com/winlator/ContainerDetailFragment.java
+@@ -33,6 +33,8 @@ import androidx.preference.PreferenceManager;
+ import com.winlator.box64.Box64Preset;
+ import com.winlator.box64.Box64PresetManager;
+ import com.winlator.container.Container;
++import com.winlator.litewin.LiteProfile;
++import com.winlator.litewin.ProfileResolver;
+ import com.winlator.container.ContainerManager;
+ import com.winlator.container.Drive;
+ import com.winlator.container.GraphicsDrivers;
+@@ -134,14 +136,16 @@ public class ContainerDetailFragment extends Fragment {
+         final Spinner sWineVersion = view.findViewById(R.id.SWineVersion);
+         if (wineInfos.size() > 1) loadWineVersionSpinner(view, sWineVersion, wineInfos);
+ 
+-        loadScreenSizeSpinner(view, isEditMode() ? container.getScreenSize() : Container.DEFAULT_SCREEN_SIZE);
++        // LiteWin: new containers start from a profile chosen for this device's GPU/RAM/screen.
++        final ProfileResolver.Profile liteProfile = isEditMode() ? null : LiteProfile.forThisDevice(context);
++        loadScreenSizeSpinner(view, isEditMode() ? container.getScreenSize() : liteProfile.screenSize());
+ 
+         final String oldGraphicsDriverConfig = isEditMode() ? container.getGraphicsDriverConfig() : "";
+-        String selectedGraphicsDriver = isEditMode() ? container.getGraphicsDriver() : GraphicsDrivers.getDefaultDriver(context);
++        String selectedGraphicsDriver = isEditMode() ? container.getGraphicsDriver() : liteProfile.graphicsDriver;
+         GraphicsDriverPicker graphicsDriverPicker = new GraphicsDriverPicker(view.findViewById(R.id.LLGraphicsDriver), selectedGraphicsDriver, oldGraphicsDriverConfig);
+ 
+         String oldDXWrapperConfig = isEditMode() ? container.getDXWrapperConfig() : "";
+-        String selectedDXWrapper = isEditMode() ? container.getDXWrapper() : Container.DEFAULT_DXWRAPPER;
++        String selectedDXWrapper = isEditMode() ? container.getDXWrapper() : liteProfile.dxWrapper;
+         DXWrapperPicker dxwrapperPicker = new DXWrapperPicker(view.findViewById(R.id.LLDXWrapper), graphicsDriverPicker, selectedDXWrapper, oldDXWrapperConfig);
+ 
+         view.findViewById(R.id.BTHelpDXWrapper).setOnClickListener((v) -> AppUtils.showHelpBox(context, v, R.string.dxwrapper_help_content));
